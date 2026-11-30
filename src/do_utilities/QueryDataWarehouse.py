@@ -506,7 +506,9 @@ def getCurrentVendorName(current_name, current_id, df_vendor):
     try:
         toms_name = df_vendor.loc[df_vendor['TOMS ID'] == current_id, "Name"].max()
         df_temp = df_vendor[df_vendor['Name']==toms_name]
-        if len(df_temp) == 1:
+        if df_temp.empty:
+            raise Exception
+        elif len(df_temp) == 1:
             return toms_name
         else:
             return df_vendor.loc[df_vendor['TOMS ID'] == current_id, "Searchable Name"].max()
@@ -756,8 +758,8 @@ def approximateLastMonthDataFromWarehouse(report_type="all_trips", profile="prod
 # Test the system and save a copy of the pulled data locally, this script is mainly intended to
 # have its functions be called by other scripts
 def test():
-    start_date = datetime(2025, 11, 4)
-    max_date = datetime(2025, 11, 13)
+    start_date = datetime(2026, 11, 2)
+    max_date = datetime(2026, 11, 8)
 
     updateSchools()
 
@@ -781,7 +783,7 @@ def test():
 
     os.chdir(os.path.dirname(__file__))
 
-    selection = 3
+    selection = 0
 
     if selection == 0:
         dw_report = getDataFromWarehouse(start_date, max_date, report_type)
