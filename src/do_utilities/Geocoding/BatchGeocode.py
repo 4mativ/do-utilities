@@ -36,7 +36,11 @@ except Exception:
     query_db = pd.DataFrame(
         [], columns=["Lat1", "Long1", "Stop1", "Lat2", "Long2", "Stop2", "Distance", "Route", "Navigation Mode"]
     )
-
+query_db['Distance'] = query_db['Distance'].astype(float)
+query_db['Lat1'] = query_db['Lat1'].astype(float)
+query_db['Lat2'] = query_db['Lat2'].astype(float)
+query_db['Long1'] = query_db['Long1'].astype(float)
+query_db['Long2'] = query_db['Long2'].astype(float)
 
 def batch_distance_requests(
     df, address_pairs, address_column1, address_column2, distance_column, route, navigation_mode="driving"
