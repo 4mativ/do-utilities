@@ -42,6 +42,7 @@ query_db['Lat2'] = query_db['Lat2'].astype(float)
 query_db['Long1'] = query_db['Long1'].astype(float)
 query_db['Long2'] = query_db['Long2'].astype(float)
 
+
 def batch_distance_requests(
     df, address_pairs, address_column1, address_column2, distance_column, route, navigation_mode="driving"
 ):
