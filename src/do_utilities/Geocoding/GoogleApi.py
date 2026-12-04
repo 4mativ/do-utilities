@@ -36,11 +36,21 @@ except:
     query_db = pd.DataFrame(
         [], columns=["Lat1", "Long1", "Stop1", "Lat2", "Long2", "Stop2", "Distance", "Route", "Navigation Mode"]
     )
+query_db['Distance'] = query_db['Distance'].astype(float)
+query_db['Lat1'] = query_db['Lat1'].astype(float)
+query_db['Lat2'] = query_db['Lat2'].astype(float)
+query_db['Long1'] = query_db['Long1'].astype(float)
+query_db['Long2'] = query_db['Long2'].astype(float)
 
 try:
     route_query_db = pd.read_csv(os.path.join(save_path, 'RouteQueryDB.csv'))
 except:
     route_query_db = pd.DataFrame([], columns=["Lat1", "Long1", "Lat2", "Long2", "Stops"])
+    
+route_query_db['Lat1'] = route_query_db['Lat1'].astype(float)
+route_query_db['Lat2'] = route_query_db['Lat2'].astype(float)
+route_query_db['Long1'] = route_query_db['Long1'].astype(float)
+route_query_db['Long2'] = route_query_db['Long2'].astype(float)
 
 try:
     poly_line_db = pd.read_csv(os.path.join(save_path, "PolyLineQB.csv"))
