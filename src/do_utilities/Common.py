@@ -69,7 +69,8 @@ convert_for_invoicing = [
     "Vista College Prep",
     "United Schools",
     "KIPP Columbus",
-    "Southwest Public Schools"
+    "Southwest Public Schools",
+    "Tulsa Honor Academy"
 ]
 
 fake_districts = ["Montgomery Test District"]
