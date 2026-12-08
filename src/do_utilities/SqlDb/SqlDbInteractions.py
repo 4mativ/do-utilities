@@ -283,7 +283,7 @@ def getTripsInMonths(months, year_to_use=f_year):
         f" {year_to_use}"
     )
 
-    return executeStatement(stmt)
+    return executeStatement(stmt, include_previous_years = True)
 
 
 # Get a df of the tripsDB entries for the latest invoice run
