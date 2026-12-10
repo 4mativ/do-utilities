@@ -85,5 +85,5 @@ def forceReinstallDataOpsLibraries(repo_name, ignore_deps=True):
 
 if __name__ == "__main__":
     repo = "do-utilities"
+    forceReinstallDataOpsLibraries(repo, ignore_deps = False)
     generateRequirementsFile(repo)
-    forceReinstallDataOpsLibraries(repo)
