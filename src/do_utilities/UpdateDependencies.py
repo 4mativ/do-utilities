@@ -33,12 +33,14 @@ def generateRequirementsFile(repo_name):
                 cur_library = cur_library.replace("==", "~=")
                 file.write(cur_library)
     except Exception:
-        print("Failed to generate new reqiurements file")
+        print("Failed to generate new requirements file")
 
 
-def forceReinstallLibrary(repo_name, library):
+def forceReinstallLibrary(repo_name, library, ignore_deps=True):
     try:
-        command = f"python.exe -m pip install --upgrade --force-reinstall --no-deps"
+        command = f"python.exe -m pip install --upgrade --force-reinstall"
+        if ignore_deps:
+            command += " --no-deps"
         if library[:3] in ["do_", "do-"]:
             # The string below is an GitHub Personal Access Token that allows you to download our repos
             command += f" git+https://github.com/4mativ/{library.replace("_", "-")}.git@main"
@@ -73,12 +75,12 @@ def getDataOpsDependencies(repo_name):
         return []
 
 
-def forceReinstallDataOpsLibraries(repo_name):
+def forceReinstallDataOpsLibraries(repo_name, ignore_deps=True):
     
     requirements = getDataOpsDependencies(repo_name)
     
     for cur_library in requirements:
-        forceReinstallLibrary(repo_name, cur_library)
+        forceReinstallLibrary(repo_name, cur_library, ignore_deps)
 
 
 if __name__ == "__main__":

@@ -9,14 +9,14 @@ import numpy as np
 from google.cloud import bigquery
 from google.oauth2 import service_account
 
-try:
-    from do_utilities.Common import generateMasterFile, getCreds, getInput, convertDistrictKids
-    from do_utilities.Constants import f_year
-    from do_utilities.SqlDb.SqlTableVariables import trips_db_to_sql, sql_to_trips_db, trips_db_sql_schema
-except:
-    from ..Common import generateMasterFile, getCreds, getInput, convertDistrictKids
-    from ..Constants import f_year
-    from SqlTableVariables import trips_db_to_sql, sql_to_trips_db, trips_db_sql_schema
+# Uncomment these three lines if working locally in this repo
+# import sys
+# from pathlib import Path
+# sys.path.append(str(Path(__file__).parent.parent.parent))
+
+from do_utilities.Common import generateMasterFile, getCreds, getInput, convertDistrictKids
+from do_utilities.Constants import f_year, trips_db_columns
+from do_utilities.SqlDb.SqlTableVariables import trips_db_to_sql, sql_to_trips_db, trips_db_sql_schema
 
 # BigQuery access data
 credentials = service_account.Credentials.from_service_account_info(getCreds("google-drive"))
@@ -72,11 +72,21 @@ def executeStatement(
     # Attempt to convert SQL statement to a text object if needed
     try:
         if not include_previous_years:
-            start = " and " if "where" in stmt.lower() else " where "
-            stmt += start + f"school_year = {f_year}"
+            if "where" not in stmt.lower():
+                stmt += " where "
+            else:
+                stmt_arr = stmt.split(" where ")
+                stmt = f"{stmt_arr[0]} where ({stmt_arr[1]}) and "
+            stmt += f"(school_year = {f_year})"
         if not include_archived:
-            start = " and " if "where" in stmt.lower() else " where "
-            stmt += start + f"archive_timestamp is null"
+            if "where" not in stmt.lower():
+                stmt += " where "
+            elif not include_previous_years:
+                stmt += " and "
+            else:
+                stmt_arr = stmt.split(" where ")
+                stmt = f"{stmt_arr[0]} where ({stmt_arr[1]}) and "
+            stmt += "(archive_timestamp is null)"
         sql_stmt = stmt.replace("  ", " ")
     except Exception:
         sql_stmt = stmt
@@ -156,7 +166,7 @@ def updateDbFromFolder(filepath, table, school_year=f_year, column_conversion=tr
         df_update = convertColumns(df_update, sql_to_trips_db)
 
     if table == trips_table_name:
-        df_update["School"] = [convertDistrictKids(x, for_invoicing=True) for x in df_update["School"]]
+        df_update["School"] = [convertDistrictKids(x, for_invoicing=False) for x in df_update["School"]]
 
     try:
         df_update = df_update[df_update["ArchiveTimstamp"].isna()]
@@ -438,15 +448,17 @@ def main():
         4: "Get trips in months",
         5: "Get all mgmt fees",
         6: "Get all year",
+        7: "Get All Distinct Values",
     }
 
-    action = 2
+    action = 3
 
     match actions[action]:
+        
         case "Get latest invoice run":
             df = getLatestInvoiceRun(0, 1, False)
             df.to_csv(os.path.join(os.path.dirname(__file__), "Output", "InvoiceRuns_bq.csv"), index=False)
-
+            
         case "Update TripsDB via upload":
             updateDbFromFolder(
                 filepath = os.path.dirname(__file__),
@@ -454,15 +466,17 @@ def main():
                 school_year=f_year,
                 column_conversion=trips_db_to_sql,
             )
+            
         case "Execute Query":
             df = executeStatement(
-                stmt=f"Select from {trips_table_name} where invoice_run is not null",
+                stmt=f"Select * from {trips_table_name} where invoice_run is not null",
                 conversion_dict=sql_to_trips_db,
                 return_a_df=True,
                 include_previous_years=False,
                 include_archived=False,
             )
             df.to_csv(os.path.join(os.path.dirname(__file__), "Output", "QueryOutput.csv"), index=False)
+            
         case "Get trips in months":
             df = getTripsInMonths([9], 2026)
             df.to_csv(os.path.join(os.path.dirname(__file__), "Output", "MonthTrips.csv"), index=False)
@@ -478,6 +492,22 @@ def main():
                 f"There are {len(df)} entries which have {len(df['LegID'].unique())} leg ids and "
                 f"{len(df['RecordID'].unique())} record IDs"
             )
+            
+        case "Get All Distinct Values":
+            valid_cols = ["invoice_run", 'vendor', 'school', 'trip_type', 'mode']
+            for cur_col in valid_cols:
+                df = executeStatement(
+                    stmt = f"Select DISTINCT {cur_col} from {trips_table_name}",
+                    conversion_dict = sql_to_trips_db,
+                    return_a_df = True,
+                    include_previous_years = False,
+                    include_archived = False,
+                )
+                df.to_csv(
+                    os.path.join(os.path.dirname(__file__), "Output", f"Unique_{cur_col}_entries_for_cur_year.csv"),
+                    index = False
+                )
+                
         case _:
             print("Action not found")
 
