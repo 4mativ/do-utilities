@@ -36,9 +36,11 @@ def generateRequirementsFile(repo_name):
         print("Failed to generate new reqiurements file")
 
 
-def forceReinstallLibrary(repo_name, library):
+def forceReinstallLibrary(repo_name, library, ignore_deps=True):
     try:
-        command = f"python.exe -m pip install --upgrade --force-reinstall --no-deps"
+        command = f"python.exe -m pip install --upgrade --force-reinstall"
+        if ignore_deps:
+            command += " --no-deps"
         if library[:3] in ["do_", "do-"]:
             # The string below is an GitHub Personal Access Token that allows you to download our repos
             command += f" git+https://github.com/4mativ/{library.replace("_", "-")}.git@main"
