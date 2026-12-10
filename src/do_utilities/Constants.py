@@ -352,6 +352,7 @@ def initializeVariables(filepath = os.getcwd()):
         except:
             print(f"Failed to find GitHub in {github_file_path}")
             github_file_path = ""
+            return
         creds = dotenv_values(github_file_path + ".env")
         invoicing_db_path = os.path.join(
             github_file_path, "Automation-Scripts", "Invoicing",
