@@ -33,7 +33,7 @@ def generateRequirementsFile(repo_name):
                 cur_library = cur_library.replace("==", "~=")
                 file.write(cur_library)
     except Exception:
-        print("Failed to generate new reqiurements file")
+        print("Failed to generate new requirements file")
 
 
 def forceReinstallLibrary(repo_name, library, ignore_deps=True):
