@@ -13,7 +13,7 @@ def generateRequirementsFile(repo_name):
         repo_path = os.path.join(github_file_path, repo_name)
         requirements_path = os.path.join(repo_path, "requirements.txt")
         
-        command = f"python.exe -m pip list --format=freeze > {requirements_path}"
+        command = f"python.exe -m pipreqs --force {repo_path}"
         
         os.chdir(repo_path)
         data_ops_libraries = getDataOpsDependencies(repo_name)
@@ -32,6 +32,7 @@ def generateRequirementsFile(repo_name):
                     cur_library = f"{cur_library.replace("-", "_")} @ git+https://github.com/4mativ/{cur_library.replace("_", "-")}.git@main\n"
                 cur_library = cur_library.replace("==", "~=")
                 file.write(cur_library)
+            file.write("pipreqs~=0.6.0\n")
     except Exception:
         print("Failed to generate new requirements file")
 
