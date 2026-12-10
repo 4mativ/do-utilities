@@ -75,12 +75,12 @@ def getDataOpsDependencies(repo_name):
         return []
 
 
-def forceReinstallDataOpsLibraries(repo_name):
+def forceReinstallDataOpsLibraries(repo_name, ignore_deps=True):
     
     requirements = getDataOpsDependencies(repo_name)
     
     for cur_library in requirements:
-        forceReinstallLibrary(repo_name, cur_library)
+        forceReinstallLibrary(repo_name, cur_library, ignore_deps)
 
 
 if __name__ == "__main__":
