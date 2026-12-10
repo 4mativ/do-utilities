@@ -352,7 +352,7 @@ def initializeVariables(filepath = os.getcwd()):
                 github_file_path = os.sep.join(current_path[:current_path.index("GitHub") + 1]) + os.sep
         except:
             print(f"Failed to find GitHub in {filepath}, current value is {github_file_path}")
-            github_file_path = ""
+            # github_file_path = ""
             return
         creds = dotenv_values(github_file_path + ".env")
         invoicing_db_path = os.path.join(
@@ -405,6 +405,5 @@ def setCreds(cred_name, new_creds, save_change=False, add_if_new=False):
 
 def getStandards():
     return df_standardizations
-
 
 initializeVariables()
