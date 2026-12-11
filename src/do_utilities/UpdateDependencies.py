@@ -32,7 +32,6 @@ def generateRequirementsFile(repo_name):
                     cur_library = f"{cur_library.replace("-", "_")} @ git+https://github.com/4mativ/{cur_library.replace("_", "-")}.git@main\n"
                 cur_library = cur_library.replace("==", "~=")
                 file.write(cur_library)
-            file.write("pipreqs~=0.6.0\n")
     except Exception:
         print("Failed to generate new requirements file")
 
@@ -88,3 +87,6 @@ if __name__ == "__main__":
     repo = "do-utilities"
     forceReinstallDataOpsLibraries(repo, ignore_deps = False)
     generateRequirementsFile(repo)
+    with open(os.path.join(github_file_path, repo, "requirements.txt"), "a", encoding = "utf-8") as file:
+        file.write("pipreqs~=0.6.0\n")
+        file.write("pyarrow~=26.0.1\n")
