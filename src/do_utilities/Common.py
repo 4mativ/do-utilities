@@ -1416,7 +1416,7 @@ def standardizeMode(mode_text):
         mode_text = mode_text.replace(cur, cur.upper())
     
     # Miles & hours are allowed to be plural
-    if 'Miles' in mode_text or 'Hours' in mode_text:
+    if 'Miles' in mode_text or 'Hours' in mode_text or "Gps" in mode_text:
         # Changing from extra to excess to align with contract verbiage
         mode_text = mode_text.replace("Extra", "Excess ")
     
