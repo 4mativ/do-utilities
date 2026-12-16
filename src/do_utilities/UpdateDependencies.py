@@ -88,5 +88,6 @@ if __name__ == "__main__":
     forceReinstallDataOpsLibraries(repo, ignore_deps = False)
     generateRequirementsFile(repo)
     with open(os.path.join(github_file_path, repo, "requirements.txt"), "a", encoding = "utf-8") as file:
+        file.write("db-dtypes~=1.4.3\n")
+        file.write("pandas-gbq~=0.26.1\n")
         file.write("pipreqs~=0.6.0\n")
-        file.write("pyarrow~=26.0.1\n")
